@@ -851,14 +851,20 @@ fun! todo#FilterPastFuture()
             " Bring back to priority C if slept
             if match[2] <= strftime("%Y-%m-%d")
                 echom "Bringing back " . line
-                exec ':'.line_num.'s/^(S)/(C)/'
+                let line = getline(line_num)
+                let new_line=substitute(line, '^(S)', '(C)', '')
+                call setline(line_num, new_line)
             endif
         else
-            " Make priority S if time is in the future
-            "
-            if match[2] > strftime("%Y-%m-%d")
-                echom "Sleeping w/ matches ".string(match)." strftime ". strftime("%Y-%m-%d")."  ". line
-                exec ':'.line_num.'s/^([A-FS])/(S)/'
+            if exists('match') && !empty(match)
+                " Make priority S if time is in the future
+                "
+                if match[2] > strftime("%Y-%m-%d")
+                    echom "Sleeping w/ matches " . line_num .string(match)." strftime ". strftime("%Y-%m-%d")."  ". line
+                    let line = getline(line_num)
+                    let new_line=substitute(line, '^([A-FS])', '(S)', '')
+                    call setline(line_num, new_line)
+                endif
             endif
         endif
         let line_num=line_num+1
